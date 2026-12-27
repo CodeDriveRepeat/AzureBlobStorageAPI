@@ -30,6 +30,18 @@ public class FileManagerIntegrationTests : IClassFixture<TestWebApplicationFacto
         return client;
     }
 
+    [Theory]
+    [InlineData("/swagger/index.html", HttpStatusCode.OK)]
+    [InlineData("/api/FileManager/list", HttpStatusCode.Unauthorized)]
+    [InlineData("/not-a-route", HttpStatusCode.NotFound)]
+    public async Task Responses_DisallowFraming(string path, HttpStatusCode expected)
+    {
+        using var client = _factory.CreateClient(new() { BaseAddress = new Uri("https://localhost") });
+        var response = await client.GetAsync(path);
+        Assert.Equal(expected, response.StatusCode);
+        Assert.Equal("frame-ancestors 'none'", Assert.Single(response.Headers.GetValues("Content-Security-Policy")));
+    }
+
     [Fact]
     public async Task List_WithoutToken_ReturnsUnauthorized()
     {
