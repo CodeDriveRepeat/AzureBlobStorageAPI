@@ -1,10 +1,10 @@
 # Deploy Azure Blob Storage API
 
-The canonical template is `NetCoreAzureBlobServiceAPI/infra/main.bicep`. It provisions a Windows .NET 8 App Service and plan, system-assigned managed identity, a storage account, account-scoped Storage Blob Data Contributor, a delegated App Service subnet, a private endpoint subnet, and Blob private DNS. Storage public network access and shared-key access are disabled. The old standalone `NetCoreAzureBlobServiceAPI/main.bicep` sample has been removed.
+The canonical template is `NetCoreAzureBlobServiceAPI/infra/main.bicep`. It provisions a Windows .NET 10 App Service and plan, system-assigned managed identity, a storage account, account-scoped Storage Blob Data Contributor, a delegated App Service subnet, a private endpoint subnet, and Blob private DNS. Storage public network access and shared-key access are disabled. The old standalone `NetCoreAzureBlobServiceAPI/main.bicep` sample has been removed.
 
 ## Prerequisites
 
-- .NET 8 SDK and Azure CLI with Bicep installed (`az bicep install`).
+- .NET 10 SDK and Azure CLI with Bicep installed (`az bicep install`).
 - A selected subscription and existing resource group.
 - Contributor permission on the resource group and permission to create role assignments (for example, Role Based Access Control Administrator).
 - A **single-tenant** Entra API registration exposing delegated `Files.Manage`, plus a client registration with consent to request it. Registrations are created separately, not by this template. Use the deployment tenant; the template configures `AzureAd__TenantId` from `tenant().tenantId`.
@@ -42,7 +42,7 @@ az webapp deploy \
   --type zip
 ```
 
-Use a fresh output directory for each release. App Service terminates HTTPS and runs the API on .NET 8. The published `web.config` and IIS server options allow a 100 MiB file plus multipart overhead. Keep any additional reverse-proxy limits consistent.
+Use a fresh output directory for each release. App Service terminates HTTPS and runs the API on .NET 10. The published `web.config` and IIS server options allow a 100 MiB file plus multipart overhead. Keep any additional reverse-proxy limits consistent.
 
 ## Verify
 

@@ -1,12 +1,12 @@
 # Azure Blob Storage API
 
-A .NET 8 Web API for uploading, listing, and streaming downloads from Azure Blob Storage. Microsoft Entra ID authenticates callers, the delegated `Files.Manage` scope authorizes requests, and each user's `oid` claim selects their container.
+A .NET 10 Web API for uploading, listing, and streaming downloads from Azure Blob Storage. Microsoft Entra ID authenticates callers, the delegated `Files.Manage` scope authorizes requests, and each user's `oid` claim selects their container.
 
 **[Project site and API reference](https://codedriverepeat.github.io/AzureBlobStorageAPI/)** · [Deployment guide](NetCoreAzureBlobServiceAPI/infra/README-DEPLOYMENT.md) · [Infrastructure reference](README-INFRA.md)
 
 ## Run locally
 
-Install the .NET 8 SDK and Azure CLI. Create a single-tenant Entra API app registration exposing the delegated `Files.Manage` scope, register a client that requests it, and grant consent. Use an Azure storage account reachable from your development machine and assign your signed-in identity **Storage Blob Data Contributor** on that account.
+Install the .NET 10 SDK and Azure CLI. Create a single-tenant Entra API app registration exposing the delegated `Files.Manage` scope, register a client that requests it, and grant consent. Use an Azure storage account reachable from your development machine and assign your signed-in identity **Storage Blob Data Contributor** on that account.
 
 ```bash
 git clone https://github.com/CodeDriveRepeat/AzureBlobStorageAPI.git
@@ -55,7 +55,7 @@ Errors: 400 invalid input, 401 missing/invalid authentication or missing `oid`, 
 
 ## Deploy
 
-Use the [canonical modular Bicep template](NetCoreAzureBlobServiceAPI/infra/main.bicep). It provisions Windows App Service for .NET 8, managed identity, account-scoped storage RBAC, VNet integration, private Blob endpoint and DNS, and disables public storage network access and shared-key access. Entra registrations are created separately. See the [deployment guide](NetCoreAzureBlobServiceAPI/infra/README-DEPLOYMENT.md) for infrastructure and application publication.
+Use the [canonical modular Bicep template](NetCoreAzureBlobServiceAPI/infra/main.bicep). It provisions Windows App Service for .NET 10, managed identity, account-scoped storage RBAC, VNet integration, private Blob endpoint and DNS, and disables public storage network access and shared-key access. Entra registrations are created separately. See the [deployment guide](NetCoreAzureBlobServiceAPI/infra/README-DEPLOYMENT.md) for infrastructure and application publication.
 
 For container hosting, build from the repository root:
 
@@ -63,7 +63,7 @@ For container hosting, build from the repository root:
 docker build -f NetCoreAzureBlobServiceAPI/Dockerfile -t azure-blob-api .
 ```
 
-The .NET 8 image runs as the unprivileged `app` user on port 8080. Supply the same configuration and a usable Azure credential at runtime. Terminate HTTPS at your host and configure forwarding as appropriate.
+The .NET 10 image runs as the unprivileged `app` user on port 8080. Supply the same configuration and a usable Azure credential at runtime. Terminate HTTPS at your host and configure forwarding as appropriate.
 
 ## Checks and project site
 

@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Azure Blob Storage API: a .NET 8 API for authenticated file uploads, listing, and streamed downloads. Explore the endpoints, setup, and Azure deployment guide.">
+  <meta name="description" content="Azure Blob Storage API: a .NET 10 API for authenticated file uploads, listing, and streamed downloads. Explore the endpoints, setup, and Azure deployment guide.">
   <meta name="theme-color" content="#0b1730">
   <title>Azure Blob Storage API · Files, scoped to you.</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -19,7 +19,7 @@
 <main id="main">
   <section class="hero" aria-labelledby="hero-title">
     <div class="hero-copy">
-      <p class="eyebrow"><span class="dot"></span> .NET 8 · AZURE BLOB STORAGE</p>
+      <p class="eyebrow"><span class="dot"></span> .NET 10 · AZURE BLOB STORAGE</p>
       <h1 id="hero-title">Your files.<br>Your identity.<br><span>Your storage.</span></h1>
       <p class="intro">A focused API for uploading, listing, and downloading files. Microsoft Entra ID identifies the caller. Azure Blob Storage holds the bytes.</p>
       <div class="actions"><a class="button primary" href="#quickstart">Start building <span aria-hidden="true">→</span></a><a class="button secondary" href="#endpoints">Explore the API</a></div>
@@ -57,7 +57,7 @@ Authorization: Bearer $TOKEN
   </section>
 
   <section class="section split" id="quickstart" aria-labelledby="quickstart-title">
-    <div><p class="eyebrow">FROM CLONE TO FIRST REQUEST</p><h2 id="quickstart-title">Make it yours.</h2><p>Install the .NET 8 SDK and Azure CLI. Use a single-tenant Entra API registration exposing <code>Files.Manage</code>, plus an Azure storage account your development identity can reach.</p><ol class="steps"><li><strong>Sign in to Azure.</strong><span>Give your identity Storage Blob Data Contributor on the target account.</span></li><li><strong>Set your configuration.</strong><span>Use your tenant ID, API client ID, audience, and storage endpoint.</span></li><li><strong>Run the API.</strong><span>In Development, explore Swagger at <code>/swagger</code>. Call endpoints with a delegated access token.</span></li></ol></div>
+    <div><p class="eyebrow">FROM CLONE TO FIRST REQUEST</p><h2 id="quickstart-title">Make it yours.</h2><p>Install the .NET 10 SDK and Azure CLI. Use a single-tenant Entra API registration exposing <code>Files.Manage</code>, plus an Azure storage account your development identity can reach.</p><ol class="steps"><li><strong>Sign in to Azure.</strong><span>Give your identity Storage Blob Data Contributor on the target account.</span></li><li><strong>Set your configuration.</strong><span>Use your tenant ID, API client ID, audience, and storage endpoint.</span></li><li><strong>Run the API.</strong><span>In Development, explore Swagger at <code>/swagger</code>. Call endpoints with a delegated access token.</span></li></ol></div>
     <div class="code-panel"><div class="panel-heading"><span>Terminal · bash</span><button class="copy" type="button" data-copy="setup-code">Copy</button></div><pre><code id="setup-code">git clone https://github.com/CodeDriveRepeat/AzureBlobStorageAPI.git
 cd AzureBlobStorageAPI
 az login

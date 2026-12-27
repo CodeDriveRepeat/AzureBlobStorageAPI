@@ -28,7 +28,7 @@ resource site 'Microsoft.Web/sites@2023-01-01' = {
     httpsOnly: true
     virtualNetworkSubnetId: integrationSubnetId
     siteConfig: {
-      netFrameworkVersion: 'v8.0'
+      netFrameworkVersion: 'v10.0'
       alwaysOn: true
       minTlsVersion: '1.2'
       ftpsState: 'Disabled'

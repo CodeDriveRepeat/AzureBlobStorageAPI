@@ -8,7 +8,7 @@ The supported entry point is [`NetCoreAzureBlobServiceAPI/infra/main.bicep`](Net
 | `vnet.bicep` | Separate private endpoint and delegated App Service integration subnets |
 | `privateEndpointBlob.bicep` | Blob private endpoint and private DNS zone group |
 | `privateDnsZoneBlob.bicep` | Blob private DNS zone and link to the VNet |
-| `appService.bicep` | Windows .NET 8 App Service, system-assigned managed identity, VNet integration, and application settings |
+| `appService.bicep` | Windows .NET 10 App Service, system-assigned managed identity, VNet integration, and application settings |
 | `rbacBlobContributor.bicep` | Storage Blob Data Contributor assignment scoped to the selected storage account |
 
 The `aadApiApp.bicep` and `aadConsumerApp.bicep` files are historical placeholders. They create no resources. Create single-tenant Entra registrations separately; expose and consent to delegated `Files.Manage`. The deployed API accepts tokens from the deployment tenant and uses the `oid` claim for existing per-user container names.
