@@ -19,7 +19,7 @@ public static class TestJwtTokenHelper
     // Default audience used by test host
     public const string TestAudience = "api://test";
 
-    public static string GenerateToken(string oid, string? audience = null, string? scope = null, int validMinutes = 60)
+    public static string GenerateToken(string? oid, string? audience = null, string? scope = null, int validMinutes = 60)
     {
         audience ??= TestAudience;
         scope ??= "Files.Manage";
@@ -29,19 +29,16 @@ public static class TestJwtTokenHelper
 
         var claims = new[]
         {
-            new Claim("oid", oid),
-            new Claim("scp", scope),
-            // Add common alternative claim types to match middleware mappings
-            new Claim("scope", scope),
-            new Claim("http://schemas.microsoft.com/identity/claims/scope", scope)
+
+            new Claim("scp", scope)
         };
 
         var now = DateTime.UtcNow;
         var jwt = new JwtSecurityToken(
             issuer: "test-issuer",
             audience: audience,
-            claims: claims,
-            notBefore: now,
+            claims: oid is null ? claims : claims.Append(new Claim("oid", oid)),
+            notBefore: now.AddMinutes(Math.Min(0, validMinutes - 1)),
             expires: now.AddMinutes(validMinutes),
             signingCredentials: credentials);
 

@@ -1,178 +1,83 @@
 # Azure Blob Storage API
 
-<p align="center">
-  <img alt=".NET" src="https://img.shields.io/badge/.NET-8.0-blue?logo=dotnet" />
-  <img alt="Azure" src="https://img.shields.io/badge/Azure-Blob%20Storage-blue?logo=microsoftazure" />
-  <img alt="License: MIT" src="https://img.shields.io/badge/License-MIT-yellow.svg" />
-</p>
+A .NET 10 Web API for uploading, listing, and streaming downloads from Azure Blob Storage. Microsoft Entra ID authenticates callers, the delegated `Files.Manage` scope authorizes requests, and each user's `oid` claim selects their container.
 
-<p align="center">
-<a href="https://codecov.io/gh/tomblanchard312/AzureBlobStorageAPI">
-  <img src="https://codecov.io/gh/tomblanchard312/AzureBlobStorageAPI/branch/main/graph/badge.svg" alt="Coverage" />
-</a>
-</p>
+**[Project site and API reference](https://codedriverepeat.github.io/AzureBlobStorageAPI/)** · [Deployment guide](NetCoreAzureBlobServiceAPI/infra/README-DEPLOYMENT.md) · [Infrastructure reference](README-INFRA.md)
 
-A modern .NET 8 Web API for uploading, listing, and downloading files backed by Azure Blob Storage.  
-The solution uses Azure Bicep for infrastructure, Microsoft Entra ID for authentication, Managed Identity for storage access, private networking, and CI validation for infrastructure templates.
+## Run locally
 
----
-
-## Table of Contents
-
-- [Overview](#overview)
-- [Architecture](#architecture)
-- [Security Architecture](#security-architecture)
-- [Prerequisites](#prerequisites)
-- [Getting Started](#getting-started)
-- [Configuration](#configuration)
-- [Local Development](#local-development)
-- [API Usage](#api-usage)
-- [Deployment](#deployment)
-- [CI and Quality Gates](#ci-and-quality-gates)
-- [Contributing](#contributing)
-
----
-
-## Overview
-
-The API exposes endpoints to upload, list, and download files. Responsibilities are split across components:
-
-- Controllers/FileManagerController.cs: HTTP endpoints and exception translation
-- Services/FileManagementService.cs: Business rules and per-user container naming using Entra ID claims
-- Services/BlobStorageRepository.cs: Azure Blob Storage access via SDK
-- Program.cs: Dependency injection, authentication, authorization, and health checks
-
----
-
-## Architecture
-
-High-level request flow:
-
-```
-Client → API → Azure Blob Storage
-```
-
-Key characteristics:
-
-- OAuth2 and JWT authentication via Microsoft Entra ID
-- Managed Identity for storage access
-- Per-user isolation using the Entra ID oid claim
-- Private Endpoint and Private DNS for Blob Storage
-- Infrastructure defined using modular Azure Bicep
-
----
-
-## Security Architecture
-
-### Authentication and Authorization Flow
-
-```mermaid
-sequenceDiagram
-    participant Client as Consumer App
-    participant Entra as Microsoft Entra ID
-    participant API as ASP.NET Core API
-    participant Blob as Azure Blob Storage
-
-    Client->>Entra: Request access token (scope: Files.Manage)
-    Entra-->>Client: JWT access token
-    Client->>API: HTTP request with Bearer token
-    API->>API: Validate token and scope
-    API->>Blob: Access via Managed Identity (RBAC)
-    Blob-->>API: Blob operation result
-    API-->>Client: HTTP response
-```
-
----
-
-### Failure Boundaries and Trust Zones
-
-```mermaid
-sequenceDiagram
-    participant Internet as Untrusted Network
-    participant Client as Consumer App
-    participant Entra as Entra ID Trust Boundary
-    participant API as API Trust Zone
-    participant VNet as Azure VNet
-    participant Blob as Blob Storage
-
-    Internet->>Client: User request
-    Client->>Entra: Authenticate
-    Entra-->>Client: Signed JWT token
-    Client->>API: Bearer token over HTTPS
-    API->>API: Authorization enforcement
-    API->>VNet: Private traffic
-    VNet->>Blob: Private Endpoint
-    Blob-->>VNet: Response
-    VNet-->>API: Response
-    API-->>Client: Sanitized result
-```
-
----
-
-## Prerequisites
-
-- .NET 8 SDK
-- Azure subscription with permissions for App Service, Storage, Networking, and Entra ID app registrations
-
----
-
-## Getting Started
+Install the .NET 10 SDK and Azure CLI. Create a single-tenant Entra API app registration exposing the delegated `Files.Manage` scope, register a client that requests it, and grant consent. Use an Azure storage account reachable from your development machine and assign your signed-in identity **Storage Blob Data Contributor** on that account.
 
 ```bash
-git clone https://github.com/tomblanchard312/AzureBlobStorageAPI.git
-cd AzureBlobStorageAPI/NetCoreAzureBlobServiceAPI
-dotnet build
-```
-
----
-
-## Configuration
-
-- Blob Storage endpoint injected via App Service settings
-- No storage keys or connection strings
-- Allowed extensions configured in FileManagementService
-- Max file size 100 MB
-
----
-
-## Local Development
-
-```bash
+git clone https://github.com/CodeDriveRepeat/AzureBlobStorageAPI.git
+cd AzureBlobStorageAPI
+az login
+export BlobStorage__AccountUri="https://<account>.blob.core.windows.net/"
+export AzureAd__TenantId="<tenant-id>"
+export AzureAd__ClientId="<api-client-id>"
+export AzureAd__Audience="api://<api-client-id>"
 dotnet restore
-dotnet build
 dotnet test
+dotnet run --project NetCoreAzureBlobServiceAPI --launch-profile NetCoreAzureBlobServiceAPI
 ```
 
-Health check: GET /health
+The launch profile uses Development, HTTPS at `https://localhost:7014`, and Swagger at `/swagger`. Set up a trusted development certificate with `dotnet dev-certs https --trust` on supported systems. On Linux, follow the SDK's certificate trust instructions for your browser/distribution. In production, Swagger is disabled. `GET /health` checks Blob Storage connectivity and returns 503 when storage is unavailable.
 
----
+Configuration uses `AzureAd:Instance` (defaults to `https://login.microsoftonline.com/`), `AzureAd:TenantId`, `AzureAd:ClientId`, `AzureAd:Audience`, and `BlobStorage:AccountUri`. Environment variables use double underscores. Storage access uses `DefaultAzureCredential` (Azure CLI credentials locally, managed identity on App Service); storage keys, client secrets, and connection strings are not API request parameters. Azurite is not configured by this authentication path.
 
-## API Usage
+## API
 
-POST /api/FileManager/upload  
-GET /api/FileManager/list  
-GET /api/FileManager/download?blobName=name
+Set `API_URL` to your API's HTTPS origin and `TOKEN` to a delegated access token issued for this API with `Files.Manage` and `oid`. App-only tokens are not supported. Tokens may contain other scopes alongside `Files.Manage`.
 
----
+| Method | Route | Input | Success |
+| --- | --- | --- | --- |
+| POST | `/api/FileManager/upload` | Multipart field `file` | `{ "blobUri": "https://…", "message": "File uploaded successfully." }` |
+| GET | `/api/FileManager/list` | None | `[{ "name": "…guid….txt", "url": "https://…" }]` |
+| GET | `/api/FileManager/download` | Query `blobName` | Binary attachment |
 
-## Deployment
+```bash
+curl --fail-with-body "$API_URL/api/FileManager/upload" \
+  -H "Authorization: Bearer $TOKEN" -F "file=@report.csv"
 
-Infrastructure is defined under NetCoreAzureBlobServiceAPI/infra using Bicep.
+curl --fail-with-body "$API_URL/api/FileManager/list" \
+  -H "Authorization: Bearer $TOKEN"
 
----
+curl --fail-with-body --get "$API_URL/api/FileManager/download" \
+  -H "Authorization: Bearer $TOKEN" \
+  --data-urlencode "blobName=<name-from-list>" --output downloaded.csv
+```
 
-## CI and Quality Gates
+Uploads must be non-empty and no larger than **100 MiB (104,857,600 bytes)**. Supported extensions are `.txt`, `.csv`, `.xls`, `.xlsx`, `.json`, and `.xml`, case insensitive. Validation checks extension and size; it does not inspect content or scan for malware. Blob names use a GUID plus the original extension; original filenames are not retained.
 
-- Build and test workflows
-- CodeQL static analysis
-- Infrastructure validation with az bicep build and ARM validate
+Containers use `<lowercase-oid>-container`. Keep the API single-tenant; container names do not include a tenant ID. Existing container naming is preserved. An uncreated container lists as `[]`. Returned storage URLs are identifiers, not public download links; use the API to download private blobs.
 
----
+Errors: 400 invalid input, 401 missing/invalid authentication or missing `oid`, 403 missing scope, 404 missing blob, and 500 storage/unexpected failure. Oversized requests may be rejected by the server with 413 (IIS request filtering may use 404.13). Kestrel, IIS, and multipart limits are configured for the file limit plus request overhead; configure any external proxy consistently.
 
-## Contributing
+## Deploy
 
-Run dotnet format and dotnet test before submitting changes.
+Use the [canonical modular Bicep template](NetCoreAzureBlobServiceAPI/infra/main.bicep). It provisions Windows App Service for .NET 10, managed identity, account-scoped storage RBAC, VNet integration, private Blob endpoint and DNS, and disables public storage network access and shared-key access. Entra registrations are created separately. See the [deployment guide](NetCoreAzureBlobServiceAPI/infra/README-DEPLOYMENT.md) for infrastructure and application publication.
 
-For security issues, report privately to the maintainers.
+For container hosting, build from the repository root:
+
+```bash
+docker build -f NetCoreAzureBlobServiceAPI/Dockerfile -t azure-blob-api .
+```
+
+The .NET 10 image runs as the unprivileged `app` user on port 8080. Supply the same configuration and a usable Azure credential at runtime. Terminate HTTPS at your host and configure forwarding as appropriate.
+
+## Checks and project site
+
+```bash
+dotnet build --configuration Release
+dotnet test --configuration Release
+dotnet format NetCoreAzureBlobServiceAPI.sln --verify-no-changes
+az bicep build --file NetCoreAzureBlobServiceAPI/infra/main.bicep
+```
+
+Tests use mocked storage and locally signed tokens with the production bearer middleware. They do not require live Azure resources. CI builds and runs unit tests on Linux and Windows, then runs HTTP integration tests on Linux. Infrastructure CI compiles and lints Bicep; it does not perform an Azure deployment, ARM validation, or what-if.
+
+The static project site lives in `docs/` and publishes through `.github/workflows/pages.yml`. GitHub Pages hosts documentation; host the .NET API separately. Preview the site with `python3 -m http.server 8000 --directory docs`.
+
+[Contributions](CONTRIBUTING.md) are welcome. Report security issues privately to maintainers. Licensed under [MIT](LICENSE).
 
 [View this repository on GitDiagram](https://gitdiagram.com/CodeDriveRepeat/AzureBlobStorageAPI)
