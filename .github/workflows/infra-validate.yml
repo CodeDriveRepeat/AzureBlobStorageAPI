@@ -36,4 +36,4 @@ jobs:
           cd "$GITHUB_WORKSPACE"
           az bicep version
           az bicep build --file NetCoreAzureBlobServiceAPI/infra/main.bicep
-          az bicep lint --file NetCoreAzureBlobServiceAPI/infra/main.bicep || true
+          az bicep lint --file NetCoreAzureBlobServiceAPI/infra/main.bicep

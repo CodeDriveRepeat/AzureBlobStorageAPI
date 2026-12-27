@@ -3,6 +3,7 @@ param appName string
 param location string = resourceGroup().location
 param skuName string = 'P1v3'
 param skuTier string = 'PremiumV3'
+param integrationSubnetId string
 
 @description('Optional app settings to merge in.')
 param appSettings object = {}
@@ -25,6 +26,13 @@ resource site 'Microsoft.Web/sites@2023-01-01' = {
   properties: {
     serverFarmId: plan.id
     httpsOnly: true
+    virtualNetworkSubnetId: integrationSubnetId
+    siteConfig: {
+      netFrameworkVersion: 'v8.0'
+      alwaysOn: true
+      minTlsVersion: '1.2'
+      ftpsState: 'Disabled'
+    }
   }
 }
 

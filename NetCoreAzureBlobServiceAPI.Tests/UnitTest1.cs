@@ -123,6 +123,17 @@ public class FileManagementServiceTests
         _mockBlobRepository.Verify(x => x.DownloadBlobAsync("dluser-container", blobName), Times.Once);
     }
 
+    [Fact]
+    public async Task UploadFileAsync_AtSizeLimit_IsAccepted()
+    {
+        var file = new Mock<IFormFile>();
+        file.SetupGet(x => x.Length).Returns(FileManagementService.MaxFileSizeBytes);
+        file.SetupGet(x => x.FileName).Returns("limit.TXT");
+        _mockBlobRepository.Setup(x => x.UploadBlobAsync(file.Object, "limituser-container", It.IsAny<string>()))
+            .ReturnsAsync("https://example.test/limit.TXT");
+        Assert.Equal("https://example.test/limit.TXT", await _service.UploadFileAsync(file.Object, CreateUserPrincipal("LimitUser")));
+    }
+
     private static ClaimsPrincipal CreateUserPrincipal(string oid)
     {
         var claims = new[] { new Claim("oid", oid) };

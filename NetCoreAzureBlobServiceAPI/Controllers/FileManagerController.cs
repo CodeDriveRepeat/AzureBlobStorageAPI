@@ -1,6 +1,3 @@
-﻿//uncomment to use with akv
-//using Azure.Identity;
-//using Azure.Security.KeyVault.Secrets;
 using Microsoft.AspNetCore.Mvc;
 using NetCoreAzureBlobServiceAPI.Interfaces;
 using NetCoreAzureBlobServiceAPI.Exceptions;
@@ -37,7 +34,7 @@ namespace NetCoreAzureBlobServiceAPI.Controllers
             catch (BlobStorageException ex)
             {
                 _logger.LogError(ex, "Blob storage error during upload");
-                return StatusCode(500, new { Error = "An error occurred while uploading the file.", Details = ex.Message });
+                return StatusCode(500, new { Error = "An error occurred while uploading the file." });
             }
             catch (Exception ex)
             {
@@ -62,7 +59,7 @@ namespace NetCoreAzureBlobServiceAPI.Controllers
             catch (BlobStorageException ex)
             {
                 _logger.LogError(ex, "Blob storage error during list operation");
-                return StatusCode(500, new { Error = "An error occurred while listing blobs.", Details = ex.Message });
+                return StatusCode(500, new { Error = "An error occurred while listing blobs." });
             }
             catch (Exception ex)
             {
@@ -97,7 +94,7 @@ namespace NetCoreAzureBlobServiceAPI.Controllers
             catch (BlobStorageException ex)
             {
                 _logger.LogError(ex, "Blob storage error during download");
-                return StatusCode(500, new { Error = "An error occurred while downloading the blob.", Details = ex.Message });
+                return StatusCode(500, new { Error = "An error occurred while downloading the blob." });
             }
             catch (Exception ex)
             {

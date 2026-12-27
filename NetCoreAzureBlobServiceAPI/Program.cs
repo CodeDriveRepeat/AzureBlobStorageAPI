@@ -14,20 +14,29 @@ using Microsoft.AspNetCore.Server.Kestrel.Core;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Match Kestrel's request body size limit to FileManagementService.MaxFileSizeBytes (100 MB),
-// which otherwise gets clamped by Kestrel's much smaller default (~28.6 MB).
+// Leave room for multipart headers around a maximum-size file.
 builder.WebHost.ConfigureKestrel(options =>
 {
-    options.Limits.MaxRequestBodySize = 100 * 1024 * 1024;
+    options.Limits.MaxRequestBodySize = FileManagementService.MaxFileSizeBytes + 1024 * 1024;
+});
+builder.Services.Configure<IISServerOptions>(options =>
+{
+    options.MaxRequestBodySize = FileManagementService.MaxFileSizeBytes + 1024 * 1024;
+});
+builder.Services.Configure<Microsoft.AspNetCore.Http.Features.FormOptions>(options =>
+{
+    options.MultipartBodyLengthLimit = FileManagementService.MaxFileSizeBytes;
 });
 
 // Add services to the container.
 builder.Services.AddControllers();
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddMicrosoftIdentityWebApi(builder.Configuration);
+// Keep Entra claim names (oid/scp) consistent with the service and authorization policy.
+builder.Services.Configure<JwtBearerOptions>(JwtBearerDefaults.AuthenticationScheme, options => options.MapInboundClaims = false);
 builder.Services.AddAuthorization(options =>
 {
-    options.AddPolicy("FilesScope", policy => policy.RequireClaim("scp", "Files.Manage"));
+    options.AddPolicy("FilesScope", policy => policy.RequireAuthenticatedUser().RequireScope("Files.Manage"));
 });
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();

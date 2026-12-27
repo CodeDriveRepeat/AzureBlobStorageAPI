@@ -1,4 +1,4 @@
-﻿using Azure.Storage.Blobs;
+using Azure.Storage.Blobs;
 using Azure.Storage.Blobs.Models;
 
 using NetCoreAzureBlobServiceAPI.Interfaces;
@@ -12,7 +12,7 @@ namespace NetCoreAzureBlobServiceAPI.Services
         private readonly IBlobStorageRepository _blobStorageRepository = blobStorageRepository;
         private readonly ILogger<FileManagementService> _logger = logger;
         private readonly string[] _permittedExtensions = [".txt", ".csv", ".xls", ".xlsx", ".json", ".xml"];
-        private const long MaxFileSizeBytes = 100 * 1024 * 1024; // 100 MB
+        public const long MaxFileSizeBytes = 100 * 1024 * 1024; // 100 MB
 
         private static string GetContainerName(ClaimsPrincipal user)
         {

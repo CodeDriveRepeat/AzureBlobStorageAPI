@@ -45,6 +45,44 @@ public class BlobStorageRepositoryTests
         Assert.Equal("https://test.blob.core.windows.net/container/blob.txt", result);
     }
 
+    [Fact]
+    public async Task DownloadBlobAsync_ReturnsAzureStreamWithoutBuffering()
+    {
+        var blob = new Mock<BlobClient>();
+        var container = new Mock<BlobContainerClient>();
+        var service = new Mock<BlobServiceClient>();
+        service.Setup(x => x.GetBlobContainerClient("user-container")).Returns(container.Object);
+        container.Setup(x => x.GetBlobClient("file.txt")).Returns(blob.Object);
+        using var stream = new MemoryStream(new byte[] { 1, 2, 3 });
+        var result = BlobsModelFactory.BlobDownloadStreamingResult(content: stream);
+        blob.Setup(x => x.DownloadStreamingAsync(It.IsAny<BlobDownloadOptions>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(Response.FromValue(result, Mock.Of<Response>()));
+        var repository = new BlobStorageRepository(service.Object, Mock.Of<ILogger<BlobStorageRepository>>());
+
+        Assert.Same(stream, await repository.DownloadBlobAsync("user-container", "file.txt"));
+        blob.Verify(x => x.ExistsAsync(It.IsAny<CancellationToken>()), Times.Never);
+    }
+
+    [Theory]
+    [InlineData(404)]
+    [InlineData(403)]
+    public async Task DownloadBlobAsync_TranslatesStorageFailures(int status)
+    {
+        var blob = new Mock<BlobClient>();
+        var container = new Mock<BlobContainerClient>();
+        var service = new Mock<BlobServiceClient>();
+        service.Setup(x => x.GetBlobContainerClient("user-container")).Returns(container.Object);
+        container.Setup(x => x.GetBlobClient("file.txt")).Returns(blob.Object);
+        blob.Setup(x => x.DownloadStreamingAsync(It.IsAny<BlobDownloadOptions>(), It.IsAny<CancellationToken>()))
+            .ThrowsAsync(new RequestFailedException(status, "storage failure"));
+        var repository = new BlobStorageRepository(service.Object, Mock.Of<ILogger<BlobStorageRepository>>());
+
+        if (status == 404)
+            await Assert.ThrowsAsync<NetCoreAzureBlobServiceAPI.Exceptions.BlobNotFoundException>(() => repository.DownloadBlobAsync("user-container", "file.txt"));
+        else
+            await Assert.ThrowsAsync<NetCoreAzureBlobServiceAPI.Exceptions.BlobStorageException>(() => repository.DownloadBlobAsync("user-container", "file.txt"));
+    }
+
     private static IFormFile CreateMockFormFile(string fileName, string contentType, string content)
     {
         var bytes = System.Text.Encoding.UTF8.GetBytes(content);

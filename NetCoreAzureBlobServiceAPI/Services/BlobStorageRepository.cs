@@ -1,24 +1,7 @@
-﻿using System;
-using System.Collections.Generic;
-using System.IO;
-using System.Threading.Tasks;
-
 using Azure;
 using Azure.Storage.Blobs;
 using Azure.Storage.Blobs.Models;
-
-using Microsoft.AspNetCore.Http;
-using Microsoft.Extensions.Configuration;
-
 using NetCoreAzureBlobServiceAPI.Interfaces;
-using NetCoreAzureBlobServiceAPI.Models;
-
-using static System.Net.Mime.MediaTypeNames;
-
-using System.Collections.Generic;
-using System.Threading.Tasks;
-
-
 using NetCoreAzureBlobServiceAPI.Exceptions;
 
 namespace NetCoreAzureBlobServiceAPI.Services
@@ -31,7 +14,7 @@ namespace NetCoreAzureBlobServiceAPI.Services
         public async Task<Stream> DownloadBlobAsync(string containerName, string blobName)
         {
             // Sanitize blobName for logging to prevent log forging (e.g., newline injection)
-            var safeBlobName = blobName?
+            var safeBlobName = blobName
                 .Replace("\r", string.Empty)
                 .Replace("\n", string.Empty);
 
@@ -42,22 +25,12 @@ namespace NetCoreAzureBlobServiceAPI.Services
 
                 _logger.LogDebug("Downloading blob {BlobName} from container {ContainerName}", safeBlobName, containerName);
 
-                if (!await blobClient.ExistsAsync())
-                {
-                    _logger.LogWarning("Blob {BlobName} not found in container {ContainerName}", safeBlobName, containerName);
-                    throw new BlobNotFoundException(blobName, containerName);
-                }
-
-                var stream = new MemoryStream();
-                await blobClient.DownloadToAsync(stream);
-                stream.Seek(0, SeekOrigin.Begin);
-
-                _logger.LogDebug("Downloaded {ByteCount} bytes from blob {BlobName}", stream.Length, safeBlobName);
-                return stream;
+                var download = await blobClient.DownloadStreamingAsync();
+                return download.Value.Content;
             }
-            catch (BlobNotFoundException)
+            catch (RequestFailedException ex) when (ex.Status == 404)
             {
-                throw; // Re-throw to preserve stack trace
+                throw new BlobNotFoundException(blobName, containerName);
             }
             catch (Exception ex)
             {

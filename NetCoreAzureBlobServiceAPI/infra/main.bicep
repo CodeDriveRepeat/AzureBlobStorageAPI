@@ -54,9 +54,11 @@ module app 'modules/appService.bicep' = {
   params: {
     appName: appName
     location: location
+    integrationSubnetId: vnet.outputs.appSubnetId
     appSettings: {
       BlobStorage__AccountUri: storage.outputs.blobEndpoint
       AzureAd__Instance: environment().authentication.loginEndpoint
+      AzureAd__TenantId: tenant().tenantId
       AzureAd__ClientId: apiClientId
       AzureAd__Audience: apiAudience
     }

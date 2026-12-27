@@ -11,6 +11,9 @@ resource stg 'Microsoft.Storage/storageAccounts@2023-01-01' = {
   }
   properties: {
     allowBlobPublicAccess: false
+    allowSharedKeyAccess: false
+    supportsHttpsTrafficOnly: true
+    publicNetworkAccess: 'Disabled'
     minimumTlsVersion: 'TLS1_2'
   }
 }
