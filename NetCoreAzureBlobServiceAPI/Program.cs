@@ -74,6 +74,13 @@ builder.Services.AddLogging(config =>
 });
 var app = builder.Build();
 
+// Apply framing protection before Swagger, redirects, and authentication responses.
+app.Use((context, next) =>
+{
+    context.Response.Headers.ContentSecurityPolicy = "frame-ancestors 'none'";
+    return next(context);
+});
+
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
